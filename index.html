@@ -162,6 +162,22 @@ button{cursor:pointer}
 .actions{display:grid;gap:9px}
 .settingRow{background:#fffdfa;border-radius:18px;padding:15px;margin-bottom:9px}.settingRow strong{display:block;font-size:13px}.settingRow span{display:block;font-size:10px;color:#7f7972;margin-top:4px}
 .conflict{background:#f8eddc;color:#8b6030;border-radius:14px;padding:10px;font-size:10px;margin-bottom:12px}
+.studentPicker{background:#fffdfa;border-radius:18px;padding:11px;margin-bottom:12px}
+.studentPickerTabs{display:grid;grid-template-columns:1fr 1fr;background:#ece7e0;border-radius:12px;padding:3px;margin-bottom:10px}
+.studentPickerTabs button{border:0;background:transparent;border-radius:9px;padding:8px;font-size:11px;color:#716960}
+.studentPickerTabs button.active{background:#171717;color:#efcc9c;font-weight:760}
+.courseSearch{display:flex;align-items:center;gap:7px;background:#f0ece7;border-radius:12px;padding:10px;margin-bottom:8px;color:#8d867e}
+.courseSearch input{border:0;background:transparent;outline:0;flex:1;min-width:0;font-size:12px}
+.courseStudentList{max-height:220px;overflow:auto}
+.courseStudentRow{display:flex;align-items:center;gap:10px;padding:10px 8px;border-bottom:1px solid #eee8e1}
+.courseStudentRow:last-child{border-bottom:0}
+.courseStudentRow input{width:18px;height:18px;accent-color:#b78647}
+.courseStudentMeta{margin-left:auto;text-align:right;font-size:9px;color:#8b837a;max-width:45%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.newStudentInline{display:none}.newStudentInline.show{display:block}.oldStudentInline.hiddenPicker{display:none}
+.inlineHint{font-size:10px;color:#8b837a;line-height:1.45;margin:-2px 2px 9px}
+.selectedSummary{font-size:10px;color:#725d42;background:#f5ecdf;border-radius:10px;padding:8px 10px;margin-top:7px;display:none}
+.selectedSummary.show{display:block}
+
 .empty{text-align:center;color:#908a83;font-size:11px;padding:28px 10px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(100px + var(--safeBottom));background:#171717;color:#efcc9c;border-radius:999px;padding:9px 14px;font-size:11px;opacity:0;pointer-events:none;transition:.2s;z-index:70}.toast.show{opacity:1;bottom:calc(116px + var(--safeBottom))}
 .hidden{display:none!important}
@@ -211,13 +227,22 @@ button{cursor:pointer}
         </div>
       </div>
 
-      <div class="sectionHead"><h3>本月概览</h3><button class="link" onclick="switchTab('income')">查看收入 ›</button></div>
+      <div class="sectionHead"><h3>本月经营</h3><button class="link" onclick="switchTab('income')">查看收入 ›</button></div>
+      <div class="overview">
+        <div class="overviewGrid" style="grid-template-columns:repeat(3,1fr)">
+          <div class="overItem"><div class="overIcon">◉</div><div class="overKey">已完成纯收入</div><div class="overVal" id="monthNet">¥0</div><div class="overDelta">已完成课程</div></div>
+          <div class="overItem"><div class="overIcon">▦</div><div class="overKey">预计课程</div><div class="overVal" id="monthProjectedCourses">0</div><div class="overDelta">含预约与完成</div></div>
+          <div class="overItem"><div class="overIcon">¥</div><div class="overKey">预计纯收入</div><div class="overVal" id="monthProjectedNet">¥0</div><div class="overDelta">扣除场地费</div></div>
+        </div>
+      </div>
+
+      <div class="sectionHead"><h3>本月概览</h3><span style="font-size:10px;color:#8b837a">经营数据</span></div>
       <div class="overview">
         <div class="overviewGrid">
           <div class="overItem"><div class="overIcon">♙</div><div class="overKey">学员总数</div><div class="overVal" id="studentCount">0</div><div class="overDelta">持续积累</div></div>
-          <div class="overItem"><div class="overIcon">▦</div><div class="overKey">课程总数</div><div class="overVal" id="monthCourseCount">0</div><div class="overDelta">本月完成</div></div>
-          <div class="overItem"><div class="overIcon">◷</div><div class="overKey">总课时</div><div class="overVal" id="monthHours">0h</div><div class="overDelta">完成课时</div></div>
-          <div class="overItem"><div class="overIcon">◉</div><div class="overKey">本月纯收入</div><div class="overVal" id="monthNet">¥0</div><div class="overDelta">扣除场地费</div></div>
+          <div class="overItem"><div class="overIcon">✓</div><div class="overKey">完成课程</div><div class="overVal" id="monthCourseCount">0</div><div class="overDelta">本月已完成</div></div>
+          <div class="overItem"><div class="overIcon">◷</div><div class="overKey">完成课时</div><div class="overVal" id="monthHours">0h</div><div class="overDelta">实际完成</div></div>
+          <div class="overItem"><div class="overIcon">◎</div><div class="overKey">预约课程</div><div class="overVal" id="monthBookedCount">0</div><div class="overDelta">待完成</div></div>
         </div>
       </div>
 
@@ -349,11 +374,18 @@ function renderHome(){
   document.getElementById("todayCompletedCount").textContent=`${completed.length} 节完成`;
   document.getElementById("todayProjectedMeta").innerHTML=`今日 ${today.length} 节 · <b>已完成 ${completed.length} 节</b>`;
   const cm=data.courses.filter(c=>c.status==="已完成"&&c.date.startsWith(m));
-  const hrs=cm.reduce((s,c)=>s+Number(c.hours||0),0),net=cm.reduce((s,c)=>s+c.fee-c.venue,0);
+  const monthActive=data.courses.filter(c=>c.status!=="已取消"&&c.date.startsWith(m));
+  const monthBooked=data.courses.filter(c=>c.status==="已预约"&&c.date.startsWith(m));
+  const hrs=cm.reduce((s,c)=>s+Number(c.hours||0),0),
+        net=cm.reduce((s,c)=>s+c.fee-c.venue,0),
+        projectedNet=monthActive.reduce((s,c)=>s+c.fee-c.venue,0);
   document.getElementById("studentCount").textContent=data.students.length;
   document.getElementById("monthCourseCount").textContent=cm.length;
   document.getElementById("monthHours").textContent=hrs+"h";
   document.getElementById("monthNet").textContent=fmt(net);
+  document.getElementById("monthProjectedCourses").textContent=monthActive.length;
+  document.getElementById("monthProjectedNet").textContent=fmt(projectedNet);
+  document.getElementById("monthBookedCount").textContent=monthBooked.length;
   document.getElementById("todayCourses").innerHTML=courseRows(today);
   const rs=[...data.students].sort((a,b)=>(b.lastDate||"").localeCompare(a.lastDate||"")).slice(0,5);
   document.getElementById("recentStudents").innerHTML=rs.length?rs.map(s=>`<div class="recentItem" onclick="openStudent(${s.id})"><div class="avatar">${s.name.slice(0,1)}</div><div class="recentName">${s.name}</div><div class="recentLevel">${s.level}</div></div>`).join(""):`<div class="empty" style="grid-column:1/-1">还没有学员</div>`;
@@ -408,14 +440,165 @@ function openEditStudent(id){const s=data.students.find(x=>x.id===id);openSheet(
 function saveStudentEdit(id){const s=data.students.find(x=>x.id===id);s.name=document.getElementById("eName").value.trim();s.gender=document.getElementById("eGender").value;s.level=document.getElementById("eLevel").value.trim();s.group=levelGroup(s.level);s.phone=document.getElementById("ePhone").value.trim();s.note=document.getElementById("eNote").value.trim();saveAll();closeSheet();openStudent(id);toast("已更新")}
 function deleteStudent(id){if(!confirm("确定删除这个学员吗？历史课程会保留。"))return;data.students=data.students.filter(s=>s.id!==id);saveAll();closeSheet();switchTab("students");toast("已删除")}
 
-function checks(prefill){return data.students.map(s=>`<label style="display:flex;align-items:center;gap:10px;background:#fffdfa;border-radius:14px;padding:12px;margin-bottom:7px"><input type="checkbox" name="stuChk" value="${s.id}" ${prefill===s.id?"checked":""}><span>${s.name}</span><span style="margin-left:auto;font-size:9px;color:#80786f">${s.level}</span></label>`).join("")}
-function openAddCourse(prefill=null){openSheet(`<h3>新建课程 / 预约</h3><div id="conflictBox"></div><div class="field"><label>日期</label><input id="cDate" type="date" value="${selectedDate||todayISO()}" onchange="checkConflictPreview()"></div><div class="field"><label>学员（可多选）</label>${checks(prefill)}</div><div class="two"><div class="field"><label>开始时间</label><input id="cStart" type="time" value="${prefs.start}" onchange="checkConflictPreview()"></div><div class="field"><label>结束时间</label><input id="cEnd" type="time" value="${prefs.end}" onchange="checkConflictPreview()"></div></div><div class="field"><label>技术内容</label><select id="cTech">${techOptions.map(x=>`<option ${x===prefs.tech?"selected":""}>${x}</option>`).join("")}</select></div><div class="two"><div class="field"><label>课时费</label><input id="cFee" type="number" value="${prefs.fee}"></div><div class="field"><label>袖标 / 场地费</label><input id="cVenue" type="number" value="${prefs.venue}"></div></div><div class="field"><label>状态</label><select id="cStatus"><option>已预约</option><option>已完成</option></select></div><div class="field"><label>课程记录</label><textarea id="cNote" placeholder="一句话记录本节重点"></textarea></div><button class="btn primary" onclick="saveCourse()">保存课程</button>`);checkConflictPreview()}
+function courseStudentRows(prefill=null){
+  return data.students.map(s=>`
+    <label class="courseStudentRow" data-name="${(s.name+" "+(s.phone||"")).toLowerCase()}">
+      <input type="checkbox" name="stuChk" value="${s.id}" ${prefill===s.id?"checked":""} onchange="updateCourseSelectedSummary()">
+      <div class="avatar" style="width:34px;height:34px;font-size:11px">${s.name.slice(0,1)}</div>
+      <div class="main">
+        <div class="name" style="font-size:12px">${s.name}</div>
+        <div class="meta">${s.phone||"未填写联系方式"}</div>
+      </div>
+      <div class="courseStudentMeta">${s.level}</div>
+    </label>`).join("")
+}
+function filterCourseStudents(){
+  const q=(document.getElementById("courseStudentSearch")?.value||"").trim().toLowerCase();
+  document.querySelectorAll(".courseStudentRow").forEach(row=>{
+    row.style.display=!q||row.dataset.name.includes(q)?"flex":"none";
+  });
+}
+function updateCourseSelectedSummary(){
+  const ids=[...document.querySelectorAll('input[name="stuChk"]:checked')].map(x=>Number(x.value));
+  const names=ids.map(id=>data.students.find(s=>s.id===id)?.name).filter(Boolean);
+  const box=document.getElementById("selectedSummary");
+  if(!box)return;
+  if(names.length){
+    box.textContent="已选择："+names.join("、");
+    box.classList.add("show");
+  }else{
+    box.textContent="";
+    box.classList.remove("show");
+  }
+}
+function switchCourseStudentMode(mode){
+  const oldBox=document.getElementById("oldStudentInline");
+  const newBox=document.getElementById("newStudentInline");
+  document.querySelectorAll("#courseStudentTabs button").forEach(b=>b.classList.remove("active"));
+  document.getElementById(mode==="old"?"courseTabOld":"courseTabNew").classList.add("active");
+  if(mode==="old"){
+    oldBox.classList.remove("hiddenPicker");
+    newBox.classList.remove("show");
+  }else{
+    oldBox.classList.add("hiddenPicker");
+    newBox.classList.add("show");
+  }
+}
+function openAddCourse(prefill=null){
+  openSheet(`<h3>新建课程 / 预约</h3>
+    <div id="conflictBox"></div>
+    <div class="field"><label>日期</label><input id="cDate" type="date" value="${selectedDate||todayISO()}" onchange="checkConflictPreview()"></div>
+
+    <div class="field">
+      <label>学员</label>
+      <div class="studentPicker">
+        <div class="studentPickerTabs" id="courseStudentTabs">
+          <button id="courseTabOld" class="active" onclick="switchCourseStudentMode('old')">选择老学员</button>
+          <button id="courseTabNew" onclick="switchCourseStudentMode('new')">新学员建档</button>
+        </div>
+
+        <div id="oldStudentInline" class="oldStudentInline">
+          <div class="courseSearch">⌕ <input id="courseStudentSearch" placeholder="搜索姓名 / 联系方式" oninput="filterCourseStudents()"></div>
+          <div class="courseStudentList">
+            ${data.students.length?courseStudentRows(prefill):`<div class="empty" style="padding:18px 8px">还没有老学员，可以切换到“新学员建档”</div>`}
+          </div>
+          <div id="selectedSummary" class="selectedSummary"></div>
+        </div>
+
+        <div id="newStudentInline" class="newStudentInline">
+          <div class="inlineHint">直接在这里建立新学员档案，保存课程时会同时完成建档，不需要退出课程页面。</div>
+          <div class="field"><label>姓名</label><input id="inlineName" placeholder="请输入姓名"></div>
+          <div class="two">
+            <div class="field"><label>性别</label><select id="inlineGender"><option>男</option><option>女</option></select></div>
+            <div class="field"><label>水平</label><select id="inlineLevel"><option>基础 · 犁式</option><option>基础 · 平行式</option><option>进阶 · 小弯</option><option>进阶 · 卡宾</option><option>高级 · 卡宾</option></select></div>
+          </div>
+          <div class="field"><label>联系方式</label><input id="inlinePhone" placeholder="手机号 / 微信"></div>
+          <div class="field"><label>备注</label><textarea id="inlineNote" placeholder="可选"></textarea></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="two"><div class="field"><label>开始时间</label><input id="cStart" type="time" value="${prefs.start}" onchange="checkConflictPreview()"></div><div class="field"><label>结束时间</label><input id="cEnd" type="time" value="${prefs.end}" onchange="checkConflictPreview()"></div></div>
+    <div class="field"><label>技术内容</label><select id="cTech">${techOptions.map(x=>`<option ${x===prefs.tech?"selected":""}>${x}</option>`).join("")}</select></div>
+    <div class="two"><div class="field"><label>课时费</label><input id="cFee" type="number" value="${prefs.fee}"></div><div class="field"><label>袖标 / 场地费</label><input id="cVenue" type="number" value="${prefs.venue}"></div></div>
+    <div class="field"><label>状态</label><select id="cStatus"><option>已预约</option><option>已完成</option></select></div>
+    <div class="field"><label>课程记录</label><textarea id="cNote" placeholder="一句话记录本节重点即可"></textarea></div>
+    <button class="btn primary" onclick="saveCourse()">保存课程</button>`);
+  checkConflictPreview();
+  updateCourseSelectedSummary();
+}
 function toMin(t){const [h,m]=t.split(":").map(Number);return h*60+m}
 function overlap(a1,a2,b1,b2){return a1<b2&&b1<a2}
 function checkConflict(d,st,en,exclude=null){const a1=toMin(st),a2=toMin(en);return data.courses.filter(c=>c.id!==exclude&&c.date===d&&c.status!=="已取消"&&overlap(a1,a2,toMin(c.start),toMin(c.end)))}
 function checkConflictPreview(){const d=document.getElementById("cDate")?.value,st=document.getElementById("cStart")?.value,en=document.getElementById("cEnd")?.value;if(!d||!st||!en)return;const cs=checkConflict(d,st,en);document.getElementById("conflictBox").innerHTML=cs.length?`<div class="conflict">⚠️ 与 ${cs.map(c=>c.students.join("+")+" "+c.start+"-"+c.end).join("、")} 时间冲突</div>`:""}
 function calcHours(st,en){let a=toMin(st),b=toMin(en);let h=(b-a)/60;if(h<0)h+=24;return Math.max(.5,Math.round(h*2)/2)}
-function saveCourse(){const ids=[...document.querySelectorAll('input[name="stuChk"]:checked')].map(x=>Number(x.value));if(!ids.length){toast("至少选择一个学员");return}const d=document.getElementById("cDate").value,st=document.getElementById("cStart").value,en=document.getElementById("cEnd").value;const conflicts=checkConflict(d,st,en);if(conflicts.length&&!confirm("这个时间已有课程，仍然保存吗？"))return;const stus=ids.map(id=>data.students.find(s=>s.id===id)).filter(Boolean),status=document.getElementById("cStatus").value;const c={id:Date.now(),date:d,start:st,end:en,studentIds:ids,students:stus.map(s=>s.name),tech:document.getElementById("cTech").value,hours:calcHours(st,en),fee:Number(document.getElementById("cFee").value||0),venue:Number(document.getElementById("cVenue").value||0),status,note:document.getElementById("cNote").value.trim()};data.courses.push(c);prefs={fee:c.fee,venue:c.venue,start:st,end:en,tech:c.tech};savePrefs();if(status==="已完成")stus.forEach(s=>{if(!s.lastDate||d>s.lastDate)s.lastDate=d});selectedDate=d;calendarDate=new Date(d+"T00:00:00");saveAll();closeSheet();toast("课程已保存")}
+function saveCourse(){
+  let ids=[...document.querySelectorAll('input[name="stuChk"]:checked')].map(x=>Number(x.value));
+  const newMode=document.getElementById("newStudentInline")?.classList.contains("show");
+  let newlyCreated=null;
+
+  if(newMode){
+    const name=document.getElementById("inlineName").value.trim();
+    if(!name){toast("请填写新学员姓名");return}
+    const level=document.getElementById("inlineLevel").value;
+    newlyCreated={
+      id:Date.now(),
+      name,
+      gender:document.getElementById("inlineGender").value,
+      phone:document.getElementById("inlinePhone").value.trim(),
+      level,
+      group:levelGroup(level),
+      lastDate:"",
+      note:document.getElementById("inlineNote").value.trim()
+    };
+    data.students.unshift(newlyCreated);
+    ids=[newlyCreated.id];
+  }
+
+  if(!ids.length){toast("请选择学员，或新建学员");return}
+
+  const d=document.getElementById("cDate").value;
+  const st=document.getElementById("cStart").value;
+  const en=document.getElementById("cEnd").value;
+  const conflicts=checkConflict(d,st,en);
+
+  if(conflicts.length&&!confirm("这个时间已有课程，仍然保存吗？")){
+    if(newlyCreated)data.students=data.students.filter(s=>s.id!==newlyCreated.id);
+    return;
+  }
+
+  const stus=ids.map(id=>data.students.find(s=>s.id===id)).filter(Boolean);
+  const status=document.getElementById("cStatus").value;
+
+  const course={
+    id:Date.now()+1,
+    date:d,
+    start:st,
+    end:en,
+    studentIds:ids,
+    students:stus.map(s=>s.name),
+    tech:document.getElementById("cTech").value,
+    hours:calcHours(st,en),
+    fee:Number(document.getElementById("cFee").value||0),
+    venue:Number(document.getElementById("cVenue").value||0),
+    status,
+    note:document.getElementById("cNote").value.trim()
+  };
+
+  data.courses.push(course);
+  prefs={fee:course.fee,venue:course.venue,start:st,end:en,tech:course.tech};
+  savePrefs();
+
+  if(status==="已完成"){
+    stus.forEach(s=>{if(!s.lastDate||d>s.lastDate)s.lastDate=d});
+  }
+
+  selectedDate=d;
+  calendarDate=new Date(d+"T00:00:00");
+  saveAll();
+  closeSheet();
+  toast(newlyCreated?"新学员已建档，课程已保存":"课程已保存");
+}
 function openCourse(id){const c=data.courses.find(x=>x.id===id);if(!c)return;openSheet(`<h3>${c.students.join(" + ")}</h3><div class="detailTop"><div style="font-size:17px;font-weight:750">${fmtDate(c.date)} · ${c.start}–${c.end}</div><div class="detailMeta"><span class="pill gold">${c.tech}</span><span class="pill gray">${c.hours}h</span><span class="pill ${statusPill(c.status)}">${c.status}</span></div>${c.note?`<div class="meta" style="margin-top:10px">${c.note}</div>`:""}</div><div class="incomeStats" style="margin:10px 0"><div class="mini" style="background:#fffdfa"><div class="k" style="color:#7f7870">课时费</div><div class="v" style="color:#111">${fmt(c.fee)}</div></div><div class="mini" style="background:#fffdfa"><div class="k" style="color:#7f7870">场地费</div><div class="v" style="color:#111">${fmt(c.venue)}</div></div><div class="mini" style="background:#fffdfa"><div class="k" style="color:#7f7870">纯收入</div><div class="v" style="color:#111">${fmt(c.fee-c.venue)}</div></div></div><div class="actions">${c.status!=="已完成"?`<button class="btn primary" onclick="completeCourse(${id})">标记已完成</button>`:""}<button class="btn secondary" onclick="openEditCourse(${id})">编辑课程</button><button class="btn danger" onclick="deleteCourse(${id})">取消 / 删除</button></div>`)}
 function completeCourse(id){const c=data.courses.find(x=>x.id===id);c.status="已完成";c.studentIds.forEach(id=>{const s=data.students.find(x=>x.id===id);if(s&&(!s.lastDate||c.date>s.lastDate))s.lastDate=c.date});saveAll();closeSheet();toast("已完成并计入收入")}
 function openEditCourse(id){const c=data.courses.find(x=>x.id===id);openSheet(`<h3>编辑课程</h3><div class="field"><label>日期</label><input id="xDate" type="date" value="${c.date}"></div><div class="two"><div class="field"><label>开始</label><input id="xStart" type="time" value="${c.start}"></div><div class="field"><label>结束</label><input id="xEnd" type="time" value="${c.end}"></div></div><div class="field"><label>教学内容</label><input id="xTech" value="${c.tech}"></div><div class="two"><div class="field"><label>课时费</label><input id="xFee" type="number" value="${c.fee}"></div><div class="field"><label>场地费</label><input id="xVenue" type="number" value="${c.venue}"></div></div><div class="field"><label>状态</label><select id="xStatus"><option ${c.status==="已预约"?"selected":""}>已预约</option><option ${c.status==="已完成"?"selected":""}>已完成</option><option ${c.status==="已取消"?"selected":""}>已取消</option></select></div><div class="field"><label>课程记录</label><textarea id="xNote">${c.note||""}</textarea></div><button class="btn primary" onclick="saveCourseEdit(${id})">保存修改</button>`)}
