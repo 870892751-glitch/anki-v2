@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="theme-color" content="#f6f7f9">
+<meta name="theme-color" content="#f6f3ee">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Anki Coach">
@@ -12,134 +12,218 @@
 <title>Anki Coach</title>
 <style>
 :root{
-  --bg:#f5f6f8; --card:rgba(255,255,255,.92); --text:#111318; --muted:#777b84;
-  --line:#e7e9ed; --blue:#0a84ff; --blue2:#dceeff; --green:#2aa65a; --red:#ff453a;
-  --gold:#caa46d; --graphite:#18202b; --soft:#eef1f5;
-  --r-xl:26px; --r-lg:20px; --r-md:15px;
-  --safe-top:env(safe-area-inset-top); --safe-bottom:env(safe-area-inset-bottom);
-  --shadow:0 12px 34px rgba(25,31,40,.07);
+  --bg:#f5f2ed;
+  --bg2:#faf8f5;
+  --card:#fffdfa;
+  --text:#101113;
+  --muted:#7a7772;
+  --line:#e9e3db;
+  --black:#151515;
+  --black2:#22201d;
+  --gold:#c9a16a;
+  --gold2:#e6c594;
+  --goldSoft:#f4eadb;
+  --green:#3e8d57;
+  --red:#b84f45;
+  --shadow:0 12px 34px rgba(29,23,17,.07);
+  --rXL:28px; --rL:22px; --rM:16px;
+  --safeTop:env(safe-area-inset-top);
+  --safeBottom:env(safe-area-inset-bottom);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Helvetica Neue",Arial,sans-serif}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Helvetica Neue",Arial,sans-serif}
 body{height:100dvh;overflow:hidden}
 button,input,select,textarea{font:inherit}
 button{cursor:pointer}
 .app{height:100dvh;display:flex;flex-direction:column;background:
-  radial-gradient(circle at 90% -5%,rgba(221,237,255,.65),transparent 28%),
-  linear-gradient(#f7f8fa,#f4f5f7)}
-.topbar{padding:calc(var(--safe-top) + 12px) 18px 10px;display:flex;align-items:flex-end;justify-content:space-between;position:relative;z-index:20}
-.title h1{font-size:30px;line-height:1;margin:0;font-weight:780;letter-spacing:-.8px}
-.title .sub{font-size:12px;color:var(--muted);margin-top:6px}
-.brandBtn{width:42px;height:42px;border:0;border-radius:14px;background:#11161e;color:#f2d09a;display:grid;place-items:center;font-size:11px;font-weight:800;box-shadow:var(--shadow)}
-.content{flex:1;overflow:auto;padding:0 15px calc(112px + var(--safe-bottom));scrollbar-width:none}
+  radial-gradient(circle at 90% -5%,rgba(232,215,194,.40),transparent 28%),
+  linear-gradient(180deg,#faf8f5 0%,#f4f1ec 100%)}
+.topbar{padding:calc(var(--safeTop) + 12px) 18px 11px;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:15}
+.brand{display:flex;align-items:center;gap:11px}
+.brandIcon{width:46px;height:46px;border-radius:15px;background:#131313;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.16);overflow:hidden}
+.brandText h1{font-size:22px;line-height:1;margin:0;font-weight:780;letter-spacing:-.6px}
+.brandText .sub{font-size:10px;color:var(--muted);margin-top:5px;white-space:nowrap}
+.topActions{display:flex;gap:8px;align-items:center}
+.roundBtn{width:38px;height:38px;border-radius:13px;border:1px solid var(--line);background:rgba(255,253,250,.88);display:grid;place-items:center;color:#232323}
+.profile{width:38px;height:38px;border-radius:50%;border:0;background:linear-gradient(145deg,#24211e,#111);color:var(--gold2);font-size:11px;font-weight:800}
+
+.content{flex:1;overflow:auto;padding:0 15px calc(108px + var(--safeBottom));scrollbar-width:none}
 .content::-webkit-scrollbar{display:none}
-.screen{display:none;animation:fade .17s ease}.screen.active{display:block}
-@keyframes fade{from{opacity:.5;transform:translateY(3px)}to{opacity:1;transform:none}}
+.screen{display:none;animation:fade .16s ease}.screen.active{display:block}
+@keyframes fade{from{opacity:.55;transform:translateY(3px)}to{opacity:1;transform:none}}
+
+.pageTitle{display:flex;align-items:flex-end;justify-content:space-between;margin:1px 3px 12px}
+.pageTitle h2{font-size:28px;line-height:1;margin:0;font-weight:800;letter-spacing:-.8px}
+.pageTitle span{font-size:11px;color:var(--muted)}
+
+.hero{
+  position:relative;overflow:hidden;border-radius:28px;padding:20px 20px 18px;color:#fff;
+  background:
+    radial-gradient(circle at 88% 10%,rgba(230,197,148,.20),transparent 28%),
+    linear-gradient(145deg,#191919 0%,#1d1b19 48%,#0e0e0e 100%);
+  box-shadow:0 18px 42px rgba(24,19,14,.17)
+}
+.hero:before{
+  content:"";position:absolute;inset:0;opacity:.28;
+  background:
+   linear-gradient(130deg,transparent 0 52%,rgba(255,255,255,.04) 53% 54%,transparent 55%),
+   repeating-radial-gradient(ellipse at 92% 80%,transparent 0 14px,rgba(203,163,107,.09) 15px 16px)
+}
+.heroContent{position:relative;z-index:1}
+.heroTop{display:flex;align-items:center;justify-content:space-between}
+.heroLabel{font-size:12px;color:#e8d6bb;letter-spacing:.1px}
+.heroEye{font-size:13px;color:#a8a5a0}
+.heroAmount{font-size:42px;font-weight:790;letter-spacing:-1.4px;margin:8px 0 5px;color:#efcc9c}
+.heroDelta{font-size:11px;color:#e6dfd5}
+.heroDelta b{color:#d9b57e}
+.heroMountain{position:absolute;right:-8px;bottom:4px;width:52%;height:64%;opacity:.46}
+.heroMountain svg{width:100%;height:100%}
+.heroSplit{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:16px}
+.heroMini{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.075);border-radius:16px;padding:11px 12px}
+.heroMini .k{font-size:10px;color:#bdb8b0}.heroMini .v{font-size:18px;font-weight:730;margin-top:5px;color:#fff}.heroMini .d{font-size:9px;color:#d2b789;margin-top:4px}
+
 .sectionHead{display:flex;align-items:center;justify-content:space-between;margin:19px 4px 10px}
-.sectionHead h2{margin:0;font-size:17px;letter-spacing:-.2px}
-.link{border:0;background:none;color:var(--blue);font-size:13px;font-weight:650;padding:5px}
-.hero{background:linear-gradient(145deg,#243141,#121821);border-radius:28px;color:#fff;padding:20px;box-shadow:var(--shadow);position:relative;overflow:hidden}
-.hero:before{content:"";position:absolute;inset:0;background:
-  radial-gradient(circle at 88% 0%,rgba(255,255,255,.10),transparent 32%),
-  linear-gradient(160deg,transparent 55%,rgba(116,165,219,.18))}
-.hero .eyebrow{font-size:12px;color:#cbd2db;position:relative}
-.hero .amount{font-size:38px;font-weight:790;letter-spacing:-1.4px;margin:5px 0 12px;position:relative}
-.heroSplit{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:relative}
-.heroMini{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.08);border-radius:17px;padding:12px}
-.heroMini .k{font-size:11px;color:#c8cfd7}.heroMini .v{font-size:20px;font-weight:750;margin-top:5px}
-.heroMini .d{font-size:10px;color:#9ecfff;margin-top:5px}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.card{background:var(--card);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.85);border-radius:var(--r-lg);padding:15px;box-shadow:0 1px 0 rgba(0,0,0,.02)}
-.metricLabel{font-size:11px;color:var(--muted)}.metric{font-size:24px;font-weight:760;letter-spacing:-.6px;margin-top:6px}.metric small{font-size:11px;font-weight:500;color:var(--muted)}
-.delta{font-size:10px;color:var(--green);margin-top:5px}
-.course,.student{background:var(--card);border:1px solid rgba(255,255,255,.85);border-radius:18px;padding:14px;margin-bottom:9px;display:flex;align-items:center;gap:12px;box-shadow:0 1px 0 rgba(0,0,0,.02)}
-.time{width:58px;flex:0 0 auto}.time strong{display:block;font-size:14px}.time span{display:block;font-size:10px;color:var(--muted);margin-top:3px}
-.main{flex:1;min-width:0}.name{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.meta{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.35}
-.pill{display:inline-block;padding:5px 8px;border-radius:999px;background:#eef4ff;color:#3478c8;font-size:10px;font-weight:650}
-.pill.green{background:#edf8f0;color:#288848}.pill.gray{background:#eff1f4;color:#70747b}.pill.red{background:#fff0ef;color:#d6352b}.pill.gold{background:#f7f0e6;color:#9b6e33}
-.search{background:#eceef2;border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:7px;color:#8b8f97;margin:3px 0 10px}
-.search input{flex:1;min-width:0;border:0;background:transparent;outline:0;font-size:14px}
-.segmented{display:flex;background:#ebedf1;border-radius:13px;padding:3px;margin-bottom:12px;overflow:auto}
-.segmented button{flex:1;min-width:max-content;border:0;background:transparent;border-radius:10px;padding:8px 10px;font-size:11px;color:#666b74}
-.segmented button.active{background:#fff;color:#111;font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.08)}
-.avatar{width:44px;height:44px;border-radius:15px;background:linear-gradient(145deg,#e9f2fb,#d7e7f8);display:grid;place-items:center;font-weight:800;color:#36506a}
-.chev{font-size:20px;color:#b1b5bc}
-.calTop{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 10px}
-.calTop h3{margin:0;font-size:18px}.navBtn{width:34px;height:34px;border:0;border-radius:12px;background:#fff;color:#4c5158}
-.calendar{background:var(--card);border-radius:22px;padding:13px;box-shadow:0 1px 0 rgba(0,0,0,.02)}
+.sectionHead h3{margin:0;font-size:17px;letter-spacing:-.25px}
+.link{border:0;background:none;color:#88765d;padding:5px;font-size:12px}
+
+.overview{background:rgba(255,253,250,.95);border:1px solid rgba(255,255,255,.9);border-radius:23px;padding:15px 10px;box-shadow:0 1px 0 rgba(0,0,0,.02)}
+.overviewTitle{font-size:16px;font-weight:750;margin:1px 7px 14px}
+.overviewGrid{display:grid;grid-template-columns:repeat(4,1fr)}
+.overItem{text-align:center;padding:2px 4px;border-right:1px solid var(--line)}.overItem:last-child{border-right:0}
+.overIcon{font-size:18px;color:var(--gold);height:23px}.overKey{font-size:9px;color:var(--muted);margin-top:3px}.overVal{font-size:18px;font-weight:760;margin-top:7px;white-space:nowrap}.overDelta{font-size:8px;color:var(--green);margin-top:5px}
+
+.listCard{background:rgba(255,253,250,.96);border:1px solid rgba(255,255,255,.9);border-radius:20px;overflow:hidden;box-shadow:0 1px 0 rgba(0,0,0,.02)}
+.course{display:flex;align-items:center;gap:11px;padding:13px 14px;border-bottom:1px solid var(--line)}.course:last-child{border-bottom:0}
+.time{width:58px;flex:0 0 auto}.time strong{font-size:14px;display:block}.time span{font-size:9px;color:var(--muted);margin-top:3px;display:block}
+.avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(145deg,#ece5db,#d9d0c2);display:grid;place-items:center;color:#4a433b;font-weight:800;border:2px solid #fff;box-shadow:0 0 0 1px #e6ddd2}
+.main{flex:1;min-width:0}.name{font-size:14px;font-weight:720;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.meta{font-size:10px;color:var(--muted);margin-top:4px;line-height:1.35}.amountRight{font-size:13px;font-weight:650;color:#25211e}.chev{color:#aaa39a;font-size:18px}
+.pill{display:inline-block;border-radius:999px;padding:4px 7px;font-size:9px;font-weight:650;background:#f2eee8;color:#756b60;margin-left:4px}
+.pill.gold{background:#f4eadc;color:#9b6b31}.pill.green{background:#eef5ef;color:#45845b}.pill.red{background:#faece9;color:#a54b43}.pill.dark{background:#252321;color:#ead1aa}.pill.gray{background:#f0efed;color:#77726c}
+
+.recentWrap{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;background:rgba(255,253,250,.96);border-radius:20px;padding:14px 10px}
+.recentItem{text-align:center;min-width:0}.recentItem .avatar{margin:0 auto;width:44px;height:44px}.recentName{font-size:10px;font-weight:650;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.recentLevel{font-size:8px;color:#8b7d6d;margin-top:3px}
+
+.search{background:#ece9e5;border-radius:14px;padding:10px 12px;display:flex;gap:8px;align-items:center;margin:1px 0 10px;color:#8f8b85}
+.search input{border:0;background:transparent;outline:0;flex:1;min-width:0;font-size:13px}
+.segmented{display:flex;background:#ece9e5;border-radius:13px;padding:3px;margin-bottom:12px;overflow:auto}
+.segmented button{flex:1;min-width:max-content;border:0;background:transparent;border-radius:10px;padding:8px 10px;font-size:10px;color:#716c65}
+.segmented button.active{background:#fffdfa;color:#111;font-weight:720;box-shadow:0 1px 4px rgba(0,0,0,.07)}
+
+.student{display:flex;align-items:center;gap:11px;padding:13px 14px;border-bottom:1px solid var(--line)}.student:last-child{border-bottom:0}
+.student .avatar{border-radius:14px}
+.studentCard{background:rgba(255,253,250,.96);border-radius:20px;overflow:hidden}
+
+.calTop{display:flex;align-items:center;justify-content:space-between;margin:3px 2px 10px}
+.calTop h3{margin:0;font-size:18px}.navBtn{width:34px;height:34px;border:0;border-radius:12px;background:#fffdfa;color:#3d3935}
+.calendar{background:rgba(255,253,250,.96);border-radius:21px;padding:13px}
 .week,.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
-.week div{text-align:center;font-size:10px;color:#8b8f97;padding:4px}
-.day{height:41px;border-radius:12px;display:grid;place-items:center;font-size:12px;position:relative}
-.day.has:after{content:"";width:4px;height:4px;background:var(--blue);border-radius:50%;position:absolute;bottom:5px}
-.day.active{background:var(--blue);color:#fff;font-weight:750}
-.incomeHero{background:var(--card);border-radius:24px;padding:18px;box-shadow:var(--shadow)}
-.incomeBig{font-size:36px;font-weight:790;letter-spacing:-1.2px;margin-top:6px}
+.week div{text-align:center;color:#9a948d;font-size:9px;padding:4px}
+.day{height:40px;border-radius:12px;display:grid;place-items:center;font-size:12px;position:relative}
+.day.has:after{content:"";width:4px;height:4px;border-radius:50%;background:var(--gold);position:absolute;bottom:5px}
+.day.active{background:#191817;color:#f0d3a8;font-weight:750}
+
+.incomeHero{background:linear-gradient(145deg,#171717,#22201d);border-radius:26px;padding:19px;color:#fff;box-shadow:var(--shadow)}
+.incomeLabel{font-size:11px;color:#d2c5b3}.incomeBig{font-size:38px;font-weight:790;color:#efcc9c;letter-spacing:-1px;margin-top:6px}
 .incomeStats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
-.mini{background:#f4f6f8;border-radius:15px;padding:11px}.mini .k{font-size:10px;color:#7d828a}.mini .v{font-size:15px;font-weight:720;margin-top:5px}
-.insight{background:#eef5ff;border-radius:17px;padding:14px;margin-top:10px;display:flex;align-items:center;justify-content:space-between}.insight strong{font-size:19px}.insight .label{font-size:11px;color:#5f6b79;margin-bottom:4px}
-.chart{height:175px;background:#fff;border-radius:21px;padding:15px;margin-top:10px;display:flex;align-items:flex-end;gap:6px}
-.barWrap{flex:1;text-align:center}.bar{background:linear-gradient(#9bc7ff,#6aaaf4);border-radius:6px 6px 3px 3px;min-height:4px}.barWrap span{font-size:8px;color:#9aa0a8;margin-top:5px;display:block}
-.tabbar{position:fixed;left:12px;right:12px;bottom:calc(12px + var(--safe-bottom));height:78px;border-radius:24px;background:rgba(255,255,255,.93);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:0 12px 35px rgba(22,28,38,.14);display:grid;grid-template-columns:repeat(4,1fr);padding:8px;z-index:30}
-.tab{border:0;background:none;color:#91959d;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}.tab .ico{font-size:19px}.tab.active{color:var(--blue);font-weight:750}
-.fab{position:fixed;right:22px;bottom:calc(106px + var(--safe-bottom));width:56px;height:56px;border-radius:50%;border:0;background:#11161e;color:#fff;font-size:29px;box-shadow:0 12px 28px rgba(0,0,0,.24);z-index:31}
+.mini{background:rgba(255,255,255,.06);border-radius:14px;padding:10px}.mini .k{font-size:9px;color:#bdb6ad}.mini .v{font-size:14px;font-weight:720;margin-top:5px}
+.insight{background:#fffdfa;border-radius:17px;padding:14px;margin-top:10px;display:flex;align-items:center;justify-content:space-between}
+.insight .label{font-size:10px;color:#7d776f;margin-bottom:4px}.insight strong{font-size:19px}
+.chart{height:180px;background:#fffdfa;border-radius:20px;padding:14px;display:flex;align-items:flex-end;gap:6px}
+.barWrap{flex:1;text-align:center}.bar{background:linear-gradient(#d9bb8c,#b98b4f);border-radius:6px 6px 3px 3px;min-height:4px}.barWrap span{font-size:8px;color:#9a948e;display:block;margin-top:5px}
+
+.detailTop{background:#fffdfa;border-radius:22px;padding:17px}.detailName{font-size:25px;font-weight:780}.detailMeta{display:flex;gap:5px;flex-wrap:wrap;margin-top:10px}.note{background:#fffdfa;border-radius:18px;padding:15px;font-size:12px;color:#504c47;line-height:1.6}.back{border:0;background:#ebe7e2;border-radius:12px;padding:8px 10px;font-size:11px;margin-bottom:10px}
+
+.tabbar{position:fixed;left:12px;right:12px;bottom:calc(12px + var(--safeBottom));height:76px;border-radius:24px;background:rgba(255,253,250,.94);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);box-shadow:0 12px 35px rgba(27,22,16,.13);display:grid;grid-template-columns:repeat(4,1fr);padding:8px;z-index:30}
+.tab{border:0;background:none;color:#908a83;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}.tab .ico{font-size:19px}.tab.active{color:#a6763b;font-weight:760}
+
+.fab{position:fixed;right:22px;bottom:calc(104px + var(--safeBottom));width:56px;height:56px;border-radius:50%;border:0;background:#171717;color:#edc995;font-size:29px;box-shadow:0 12px 28px rgba(0,0,0,.24);z-index:31}
+
 .mask{position:fixed;inset:0;background:rgba(0,0,0,.28);display:none;z-index:50}.mask.show{display:block}
-.sheet{position:fixed;left:0;right:0;bottom:-100%;z-index:51;max-height:88dvh;overflow:auto;background:#f7f8fa;border-radius:28px 28px 0 0;padding:12px 16px calc(24px + var(--safe-bottom));transition:.28s ease}.sheet.show{bottom:0}
-.handle{width:42px;height:5px;background:#c7cad0;border-radius:99px;margin:0 auto 14px}.sheet h3{font-size:22px;margin:0 0 14px}
-.option{background:#fff;border-radius:18px;padding:16px;margin-bottom:9px;font-weight:680;display:flex;justify-content:space-between}
-.field{margin-bottom:13px}.field label{display:block;font-size:11px;color:#7c8189;margin:0 2px 6px}.field input,.field select,.field textarea{width:100%;border:0;outline:0;background:#fff;border-radius:14px;padding:13px;font-size:14px}.field textarea{min-height:75px;resize:none}
+.sheet{position:fixed;left:0;right:0;bottom:-100%;z-index:51;max-height:88dvh;overflow:auto;background:#f7f4ef;border-radius:28px 28px 0 0;padding:12px 16px calc(24px + var(--safeBottom));transition:.28s ease}.sheet.show{bottom:0}
+.handle{width:42px;height:5px;background:#c8c0b7;border-radius:99px;margin:0 auto 14px}.sheet h3{font-size:22px;margin:0 0 14px}
+.option{background:#fffdfa;border-radius:18px;padding:16px;margin-bottom:9px;font-weight:680;display:flex;justify-content:space-between}
+.field{margin-bottom:13px}.field label{display:block;font-size:10px;color:#7d776f;margin:0 2px 6px}.field input,.field select,.field textarea{width:100%;border:0;outline:0;background:#fffdfa;border-radius:14px;padding:13px;font-size:13px}.field textarea{min-height:75px;resize:none}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.btn{width:100%;border:0;border-radius:16px;padding:14px;font-size:15px;font-weight:750}.btn.primary{background:#11161e;color:#fff}.btn.secondary{background:#e9ebef;color:#111}.btn.danger{background:#fff0ef;color:#d63027}
-.actions{display:grid;gap:9px}.empty{text-align:center;color:#8b8f97;font-size:12px;padding:28px 10px}
-.back{border:0;background:#e9ebef;border-radius:12px;padding:8px 10px;margin-bottom:10px;font-size:12px}
-.detailTop{background:#fff;border-radius:22px;padding:17px}.detailName{font-size:25px;font-weight:780}.detailMeta{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-.note{background:#fff;border-radius:18px;padding:15px;line-height:1.6;font-size:13px;color:#4e535a}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(100px + var(--safe-bottom));background:#11161e;color:#fff;border-radius:999px;padding:9px 14px;font-size:12px;opacity:0;pointer-events:none;transition:.2s;z-index:70}.toast.show{opacity:1;bottom:calc(116px + var(--safe-bottom))}
-.settingRow{background:#fff;border-radius:18px;padding:15px;margin-bottom:9px}.settingRow strong{display:block;font-size:14px}.settingRow span{display:block;color:#838891;font-size:11px;margin-top:4px}
-.conflict{background:#fff3e7;color:#8b5a22;border-radius:14px;padding:10px;font-size:11px;margin-bottom:12px}
+.btn{width:100%;border:0;border-radius:16px;padding:14px;font-size:14px;font-weight:760}.btn.primary{background:#171717;color:#efcc9c}.btn.secondary{background:#eae5de;color:#1b1b1b}.btn.danger{background:#f8eae7;color:#a44940}
+.actions{display:grid;gap:9px}
+.settingRow{background:#fffdfa;border-radius:18px;padding:15px;margin-bottom:9px}.settingRow strong{display:block;font-size:13px}.settingRow span{display:block;font-size:10px;color:#7f7972;margin-top:4px}
+.conflict{background:#f8eddc;color:#8b6030;border-radius:14px;padding:10px;font-size:10px;margin-bottom:12px}
+.empty{text-align:center;color:#908a83;font-size:11px;padding:28px 10px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(100px + var(--safeBottom));background:#171717;color:#efcc9c;border-radius:999px;padding:9px 14px;font-size:11px;opacity:0;pointer-events:none;transition:.2s;z-index:70}.toast.show{opacity:1;bottom:calc(116px + var(--safeBottom))}
 .hidden{display:none!important}
 </style>
 </head>
 <body>
 <div class="app">
   <header class="topbar">
-    <div class="title"><h1 id="pageTitle">首页</h1><div class="sub" id="pageSub"></div></div>
-    <button class="brandBtn" onclick="openSettings()">AC</button>
+    <div class="brand">
+      <div class="brandIcon" aria-label="Anki Coach">
+<svg viewBox="0 0 100 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+  <rect x="2" y="2" width="96" height="96" rx="27" fill="#151515"/>
+  <path d="M18 68 L37 37 L48 53 L61 29 L84 68" fill="none" stroke="#E2BE8A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M30 64 L42 50 L49 62" fill="none" stroke="#E2BE8A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M55 63 L62 48 L74 64" fill="none" stroke="#E2BE8A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+</div>
+      <div class="brandText"><h1>Anki Coach</h1><div class="sub">滑雪教练的学员管理与收入追踪工具</div></div>
+    </div>
+    <div class="topActions">
+      <button class="roundBtn" onclick="toast('暂无新提醒')">♧</button>
+      <button class="profile" onclick="openSettings()">AN</button>
+    </div>
   </header>
 
   <main class="content">
     <section id="home" class="screen active">
+      <div class="pageTitle"><h2>首页</h2><span id="homeDate"></span></div>
+
       <div class="hero">
-        <div class="eyebrow">今日收入概览</div>
-        <div class="amount" id="todayProjected">¥0</div>
-        <div class="heroSplit">
-          <div class="heroMini"><div class="k">今日预计纯收入</div><div class="v" id="todayProjectedMini">¥0</div><div class="d" id="todayProjectedCount">0 节预约</div></div>
-          <div class="heroMini"><div class="k">今日已完成收入</div><div class="v" id="todayCompleted">¥0</div><div class="d" id="todayCompletedCount">0 节完成</div></div>
+        <div class="heroMountain">
+          <svg viewBox="0 0 300 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0 170 L70 85 L105 120 L155 35 L235 170 Z" fill="rgba(255,255,255,.12)"/>
+            <path d="M70 85 L91 118 L105 120" stroke="rgba(238,204,155,.8)" stroke-width="2"/>
+            <path d="M155 35 L182 89 L201 65 L235 170" stroke="rgba(238,204,155,.85)" stroke-width="2"/>
+            <path d="M15 160 C70 146 130 156 178 132 C217 113 253 118 292 100" stroke="rgba(202,161,106,.65)" stroke-width="2"/>
+          </svg>
+        </div>
+        <div class="heroContent">
+          <div class="heroTop"><div class="heroLabel">今日预计纯收入</div><div class="heroEye">◉</div></div>
+          <div class="heroAmount" id="todayProjected">¥0</div>
+          <div class="heroDelta" id="todayProjectedMeta">0 节课程</div>
+          <div class="heroSplit">
+            <div class="heroMini"><div class="k">今日预计</div><div class="v" id="todayProjectedMini">¥0</div><div class="d" id="todayProjectedCount">0 节</div></div>
+            <div class="heroMini"><div class="k">今日已完成</div><div class="v" id="todayCompleted">¥0</div><div class="d" id="todayCompletedCount">0 节</div></div>
+          </div>
         </div>
       </div>
 
-      <div class="sectionHead"><h2>本月概览</h2><button class="link" onclick="switchTab('income')">查看收入</button></div>
-      <div class="grid">
-        <div class="card"><div class="metricLabel">学员总数</div><div class="metric" id="studentCount">0 <small>人</small></div><div class="delta">持续积累</div></div>
-        <div class="card"><div class="metricLabel">本月课程</div><div class="metric" id="monthCourseCount">0 <small>节</small></div><div class="delta">仅统计已完成</div></div>
-        <div class="card"><div class="metricLabel">本月总课时</div><div class="metric" id="monthHours">0 <small>小时</small></div><div class="delta">真实完成课时</div></div>
-        <div class="card"><div class="metricLabel">本月纯收入</div><div class="metric" id="monthNet">¥0</div><div class="delta">扣除场地费</div></div>
+      <div class="sectionHead"><h3>本月概览</h3><button class="link" onclick="switchTab('income')">查看收入 ›</button></div>
+      <div class="overview">
+        <div class="overviewGrid">
+          <div class="overItem"><div class="overIcon">♙</div><div class="overKey">学员总数</div><div class="overVal" id="studentCount">0</div><div class="overDelta">持续积累</div></div>
+          <div class="overItem"><div class="overIcon">▦</div><div class="overKey">课程总数</div><div class="overVal" id="monthCourseCount">0</div><div class="overDelta">本月完成</div></div>
+          <div class="overItem"><div class="overIcon">◷</div><div class="overKey">总课时</div><div class="overVal" id="monthHours">0h</div><div class="overDelta">完成课时</div></div>
+          <div class="overItem"><div class="overIcon">◉</div><div class="overKey">本月纯收入</div><div class="overVal" id="monthNet">¥0</div><div class="overDelta">扣除场地费</div></div>
+        </div>
       </div>
 
-      <div class="sectionHead"><h2>今日课程</h2><button class="link" onclick="switchTab('calendar')">查看日历</button></div>
-      <div id="todayCourses"></div>
-      <div class="sectionHead"><h2>最近学员</h2><button class="link" onclick="switchTab('students')">全部学员</button></div>
-      <div id="recentStudents"></div>
+      <div class="sectionHead"><h3>今日课程</h3><button class="link" onclick="switchTab('calendar')">查看全部 ›</button></div>
+      <div class="listCard" id="todayCourses"></div>
+
+      <div class="sectionHead"><h3>近期学员</h3><button class="link" onclick="switchTab('students')">查看全部 ›</button></div>
+      <div class="recentWrap" id="recentStudents"></div>
     </section>
 
     <section id="students" class="screen">
-      <div class="search">⌕ <input id="studentSearch" placeholder="搜索学员姓名 / 联系方式" oninput="renderStudents()"></div>
+      <div class="pageTitle"><h2>学员</h2><span id="studentSub"></span></div>
+      <div class="search">⌕ <input id="studentSearch" placeholder="搜索姓名 / 联系方式" oninput="renderStudents()"></div>
       <div class="segmented" id="levelFilter">
         <button class="active" data-level="全部" onclick="setLevelFilter(this)">全部</button>
         <button data-level="基础" onclick="setLevelFilter(this)">基础</button>
         <button data-level="进阶" onclick="setLevelFilter(this)">进阶</button>
         <button data-level="高级" onclick="setLevelFilter(this)">高级</button>
       </div>
-      <div id="studentList"></div>
+      <div class="studentCard" id="studentList"></div>
     </section>
 
     <section id="studentDetail" class="screen">
@@ -148,50 +232,37 @@ button{cursor:pointer}
     </section>
 
     <section id="calendar" class="screen">
-      <div class="calTop">
-        <button class="navBtn" onclick="shiftMonth(-1)">‹</button>
-        <h3 id="calendarTitle"></h3>
-        <button class="navBtn" onclick="shiftMonth(1)">›</button>
-      </div>
+      <div class="pageTitle"><h2>日历</h2><span>课程与预约</span></div>
+      <div class="calTop"><button class="navBtn" onclick="shiftMonth(-1)">‹</button><h3 id="calendarTitle"></h3><button class="navBtn" onclick="shiftMonth(1)">›</button></div>
       <div class="calendar">
         <div class="week"><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div><div>日</div></div>
         <div class="days" id="calendarDays"></div>
       </div>
-      <div class="sectionHead"><h2 id="selectedDateTitle"></h2><button class="link" onclick="openAddCourse()">+ 新建课程</button></div>
-      <div id="calendarCourses"></div>
+      <div class="sectionHead"><h3 id="selectedDateTitle"></h3><button class="link" onclick="openAddCourse()">+ 新建课程</button></div>
+      <div class="listCard" id="calendarCourses"></div>
     </section>
 
     <section id="income" class="screen">
+      <div class="pageTitle"><h2>收入</h2><span>个人收入统计</span></div>
       <div class="segmented">
         <button class="active" onclick="setIncomeMode(this,'month')">月</button>
         <button onclick="setIncomeMode(this,'year')">年</button>
       </div>
-
-      <div id="monthNav" class="calTop">
-        <button class="navBtn" onclick="shiftIncomeMonth(-1)">‹</button>
-        <h3 id="incomePeriod"></h3>
-        <button class="navBtn" onclick="shiftIncomeMonth(1)">›</button>
-      </div>
+      <div id="monthNav" class="calTop"><button class="navBtn" onclick="shiftIncomeMonth(-1)">‹</button><h3 id="incomePeriod"></h3><button class="navBtn" onclick="shiftIncomeMonth(1)">›</button></div>
 
       <div class="incomeHero">
-        <div class="metricLabel">纯收入</div>
+        <div class="incomeLabel">纯收入</div>
         <div class="incomeBig" id="incomeMain">¥0</div>
         <div class="incomeStats">
           <div class="mini"><div class="k">课时费</div><div class="v" id="grossIncome">¥0</div></div>
           <div class="mini"><div class="k">场地费</div><div class="v" id="venueFees">¥0</div></div>
-          <div class="mini"><div class="k">课程</div><div class="v" id="courseCount">0 节</div></div>
+          <div class="mini"><div class="k">完成课程</div><div class="v" id="courseCount">0 节</div></div>
         </div>
       </div>
-      <div class="insight">
-        <div><div class="label">平均每小时纯收入</div><strong id="avgHourly">¥0</strong></div>
-        <span class="pill">效率指标</span>
-      </div>
-      <div class="insight">
-        <div><div class="label">平均每节课纯收入</div><strong id="avgCourse">¥0</strong></div>
-        <span class="pill gold">经营指标</span>
-      </div>
+      <div class="insight"><div><div class="label">平均每小时纯收入</div><strong id="avgHourly">¥0</strong></div><span class="pill dark">效率</span></div>
+      <div class="insight"><div><div class="label">平均每节课纯收入</div><strong id="avgCourse">¥0</strong></div><span class="pill gold">经营</span></div>
 
-      <div class="sectionHead"><h2>收入趋势</h2><span class="pill gray">已完成课程</span></div>
+      <div class="sectionHead"><h3>收入趋势</h3><span class="pill gray">已完成课程</span></div>
       <div class="chart" id="barChart"></div>
     </section>
   </main>
@@ -212,193 +283,139 @@ button{cursor:pointer}
 </div>
 
 <script>
-const STORAGE_KEY="ankiCoachData_v2";
-const PREF_KEY="ankiCoachPrefs_v2";
-const SNAP_KEY="ankiCoachSnapshots_v2";
+const STORAGE_KEY="ankiCoachBlackGold_v3";
+const PREF_KEY="ankiCoachBlackGoldPrefs_v3";
+const SNAP_KEY="ankiCoachBlackGoldSnaps_v3";
 const techOptions=["初次滑雪","犁式","犁式转弯","基础平行式","平行式","大弯","小弯","搓卡","卡宾","高级小弯","高级卡宾","不整地"];
 
 function todayISO(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
-function defaultData(){ return {students:[],courses:[]}; }
-function loadData(){ try{ const n=localStorage.getItem(STORAGE_KEY); if(n) return JSON.parse(n); }catch(e){} return defaultData(); }
+function defaultData(){return {students:[],courses:[]}}
+function loadData(){try{const s=localStorage.getItem(STORAGE_KEY);if(s)return JSON.parse(s)}catch(e){}return defaultData()}
 function loadPrefs(){try{return JSON.parse(localStorage.getItem(PREF_KEY))||{fee:1600,venue:400,start:"10:00",end:"12:00",tech:"卡宾"}}catch(e){return {fee:1600,venue:400,start:"10:00",end:"12:00",tech:"卡宾"}}}
-let data=loadData(),prefs=loadPrefs(),selectedLevel="全部",selectedDate=todayISO(),incomeMode="month";
-let incomeDate=new Date();
-let calendarDate=new Date();
+let data=loadData(),prefs=loadPrefs(),selectedLevel="全部",selectedDate=todayISO(),incomeMode="month",calendarDate=new Date(),incomeDate=new Date();
 
-function localSave(){
-  localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
-  createSnapshot();
-  renderAll();
-}
+function saveAll(){localStorage.setItem(STORAGE_KEY,JSON.stringify(data));snapshot();renderAll()}
 function savePrefs(){localStorage.setItem(PREF_KEY,JSON.stringify(prefs))}
-function createSnapshot(){
-  try{
-    const arr=JSON.parse(localStorage.getItem(SNAP_KEY)||"[]");
-    const stamp=new Date().toISOString();
-    arr.unshift({stamp,data:JSON.parse(JSON.stringify(data))});
-    const keep=arr.slice(0,5);
-    localStorage.setItem(SNAP_KEY,JSON.stringify(keep));
-  }catch(e){}
-}
+function snapshot(){try{let a=JSON.parse(localStorage.getItem(SNAP_KEY)||"[]");a.unshift({stamp:new Date().toISOString(),data:JSON.parse(JSON.stringify(data))});localStorage.setItem(SNAP_KEY,JSON.stringify(a.slice(0,5)))}catch(e){}}
 function fmt(n){return "¥"+Math.round(Number(n||0)).toLocaleString("zh-CN")}
 function fmtDate(iso){if(!iso)return"暂无";const [y,m,d]=iso.split("-");return`${y}/${m}/${d}`}
-function toast(s){const t=document.getElementById("toast");t.textContent=s;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1500)}
-function levelGroup(level){return level.includes("基础")||level.includes("初次")||level.includes("犁式")?"基础":level.includes("高级")||level.includes("不整地")?"高级":"进阶"}
-function statusClass(s){return s==="已完成"?"green":s==="已取消"?"red":"gray"}
+function levelGroup(level){return level.includes("基础")||level.includes("犁式")||level.includes("初次")?"基础":level.includes("高级")||level.includes("不整地")?"高级":"进阶"}
+function toast(s){const t=document.getElementById("toast");t.textContent=s;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1400)}
+function statusPill(s){return s==="已完成"?"green":s==="已取消"?"red":"gold"}
 
-function renderHeader(tab){
-  const d=new Date(),wd=["日","一","二","三","四","五","六"][d.getDay()];
-  const map={home:["首页",`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日 · 周${wd}`],students:["学员",`${data.students.length} 位学员`],calendar:["日历","课程与预约"],income:["收入","个人收入统计"],studentDetail:["学员档案","课程记录"]};
-  document.getElementById("pageTitle").textContent=map[tab][0];document.getElementById("pageSub").textContent=map[tab][1];
-}
 function switchTab(tab,btn){
   document.querySelectorAll(".screen").forEach(x=>x.classList.remove("active"));
   document.getElementById(tab).classList.add("active");
   document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
-  const b=btn||document.querySelector(`.tab[data-tab="${tab}"]`); if(b)b.classList.add("active");
-  renderHeader(tab); if(tab==="calendar")renderCalendar(); if(tab==="income")renderIncome();
+  const b=btn||document.querySelector(`.tab[data-tab="${tab}"]`);if(b)b.classList.add("active");
+  if(tab==="calendar")renderCalendar(); if(tab==="income")renderIncome();
 }
 
-function studentCard(s){return `<div class="student" onclick="openStudent(${s.id})"><div class="avatar">${s.name.slice(0,1)}</div><div class="main"><div class="name">${s.name} <span class="pill">${s.level}</span></div><div class="meta">${s.gender} · ${s.phone||"未填写"}<br>上次上课：${fmtDate(s.lastDate)}</div></div><div class="chev">›</div></div>`}
-function courseList(list){
-  if(!list.length)return `<div class="empty">这一天没有课程</div>`;
-  return [...list].sort((a,b)=>a.start.localeCompare(b.start)).map(c=>`<div class="course" onclick="openCourse(${c.id})"><div class="time"><strong>${c.start}</strong><span>${c.end} · ${c.hours}h</span></div><div class="main"><div class="name">${c.students.join(" + ")}</div><div class="meta">${c.tech} · 纯收入 ${fmt(c.fee-c.venue)}</div></div><span class="pill ${statusClass(c.status)}">${c.status}</span></div>`).join("");
+function courseRows(list){
+  if(!list.length)return `<div class="empty">暂无课程</div>`;
+  return [...list].sort((a,b)=>a.start.localeCompare(b.start)).map(c=>`<div class="course" onclick="openCourse(${c.id})">
+    <div class="time"><strong>${c.start}</strong><span>${c.hours}小时</span></div>
+    <div class="avatar">${c.students[0]?.slice(0,1)||"课"}</div>
+    <div class="main"><div class="name">${c.students.join(" + ")} <span class="pill ${statusPill(c.status)}">${c.status}</span></div><div class="meta">${c.tech} · 纯收入 ${fmt(c.fee-c.venue)}</div></div>
+    <div class="amountRight">${fmt(c.fee-c.venue)}</div><div class="chev">›</div></div>`).join("")
 }
+
 function renderHome(){
+  const d=new Date();document.getElementById("homeDate").textContent=`${d.getMonth()+1}月${d.getDate()}日`;
   const t=todayISO(),m=t.slice(0,7);
   const today=data.courses.filter(c=>c.date===t&&c.status!=="已取消");
-  const projected=today.reduce((s,c)=>s+(c.fee-c.venue),0);
+  const projected=today.reduce((s,c)=>s+c.fee-c.venue,0);
   const completed=today.filter(c=>c.status==="已完成");
-  const completedNet=completed.reduce((s,c)=>s+(c.fee-c.venue),0);
+  const completedNet=completed.reduce((s,c)=>s+c.fee-c.venue,0);
   document.getElementById("todayProjected").textContent=fmt(projected);
   document.getElementById("todayProjectedMini").textContent=fmt(projected);
   document.getElementById("todayCompleted").textContent=fmt(completedNet);
   document.getElementById("todayProjectedCount").textContent=`${today.length} 节课程`;
-  document.getElementById("todayCompletedCount").textContent=`${completed.length} 节已完成`;
-  const cm=data.courses.filter(c=>c.date.startsWith(m)&&c.status==="已完成");
-  const net=cm.reduce((s,c)=>s+c.fee-c.venue,0),hrs=cm.reduce((s,c)=>s+Number(c.hours||0),0);
-  document.getElementById("studentCount").innerHTML=`${data.students.length} <small>人</small>`;
-  document.getElementById("monthCourseCount").innerHTML=`${cm.length} <small>节</small>`;
-  document.getElementById("monthHours").innerHTML=`${hrs} <small>小时</small>`;
+  document.getElementById("todayCompletedCount").textContent=`${completed.length} 节完成`;
+  document.getElementById("todayProjectedMeta").innerHTML=`今日 ${today.length} 节 · <b>已完成 ${completed.length} 节</b>`;
+  const cm=data.courses.filter(c=>c.status==="已完成"&&c.date.startsWith(m));
+  const hrs=cm.reduce((s,c)=>s+Number(c.hours||0),0),net=cm.reduce((s,c)=>s+c.fee-c.venue,0);
+  document.getElementById("studentCount").textContent=data.students.length;
+  document.getElementById("monthCourseCount").textContent=cm.length;
+  document.getElementById("monthHours").textContent=hrs+"h";
   document.getElementById("monthNet").textContent=fmt(net);
-  document.getElementById("todayCourses").innerHTML=courseList(today);
-  const rs=[...data.students].sort((a,b)=>(b.lastDate||"").localeCompare(a.lastDate||"")).slice(0,3);
-  document.getElementById("recentStudents").innerHTML=rs.length?rs.map(studentCard).join(""):`<div class="empty">还没有学员</div>`;
+  document.getElementById("todayCourses").innerHTML=courseRows(today);
+  const rs=[...data.students].sort((a,b)=>(b.lastDate||"").localeCompare(a.lastDate||"")).slice(0,5);
+  document.getElementById("recentStudents").innerHTML=rs.length?rs.map(s=>`<div class="recentItem" onclick="openStudent(${s.id})"><div class="avatar">${s.name.slice(0,1)}</div><div class="recentName">${s.name}</div><div class="recentLevel">${s.level}</div></div>`).join(""):`<div class="empty" style="grid-column:1/-1">还没有学员</div>`;
 }
 function renderStudents(){
+  document.getElementById("studentSub").textContent=`${data.students.length} 位学员`;
   const q=(document.getElementById("studentSearch")?.value||"").trim().toLowerCase();
   const arr=[...data.students].sort((a,b)=>(b.lastDate||"").localeCompare(a.lastDate||"")).filter(s=>(selectedLevel==="全部"||s.group===selectedLevel)&&(!q||s.name.toLowerCase().includes(q)||(s.phone||"").toLowerCase().includes(q)));
-  document.getElementById("studentList").innerHTML=arr.length?arr.map(studentCard).join(""):`<div class="empty">没有符合条件的学员</div>`;
+  document.getElementById("studentList").innerHTML=arr.length?arr.map(s=>`<div class="student" onclick="openStudent(${s.id})"><div class="avatar">${s.name.slice(0,1)}</div><div class="main"><div class="name">${s.name}<span class="pill">${s.level}</span></div><div class="meta">${s.gender} · ${s.phone||"未填写"}<br>上次上课：${fmtDate(s.lastDate)}</div></div><div class="chev">›</div></div>`).join(""):`<div class="empty">没有符合条件的学员</div>`;
 }
 function setLevelFilter(el){document.querySelectorAll("#levelFilter button").forEach(x=>x.classList.remove("active"));el.classList.add("active");selectedLevel=el.dataset.level;renderStudents()}
 
 function openStudent(id){
-  const s=data.students.find(x=>x.id===id); if(!s)return;
+  const s=data.students.find(x=>x.id===id);if(!s)return;
   const cs=data.courses.filter(c=>c.studentIds.includes(id)&&c.status!=="已取消").sort((a,b)=>b.date.localeCompare(a.date));
-  const completed=cs.filter(c=>c.status==="已完成");
-  const hrs=completed.reduce((z,c)=>z+Number(c.hours||0),0),net=completed.reduce((z,c)=>z+(c.fee-c.venue),0);
-  document.getElementById("studentDetailBody").innerHTML=`<div class="detailTop"><div class="detailName">${s.name}</div><div class="detailMeta"><span class="pill gray">${s.gender}</span><span class="pill">${s.level}</span><span class="pill gray">${s.phone||"未填写"}</span></div><div class="meta" style="margin-top:14px">累计 ${completed.length} 节 · ${hrs} 小时 · 纯收入 ${fmt(net)}</div></div><div class="sectionHead"><h2>备注</h2><button class="link" onclick="openEditStudent(${s.id})">编辑</button></div><div class="note">${s.note||"暂无备注"}</div><div class="sectionHead"><h2>历史课程</h2><button class="link" onclick="openAddCourse(${s.id})">+ 新建</button></div>${courseList(cs)}`;
+  const done=cs.filter(c=>c.status==="已完成"),hrs=done.reduce((z,c)=>z+Number(c.hours||0),0),net=done.reduce((z,c)=>z+c.fee-c.venue,0);
+  document.getElementById("studentDetailBody").innerHTML=`<div class="detailTop"><div class="detailName">${s.name}</div><div class="detailMeta"><span class="pill">${s.level}</span><span class="pill gray">${s.gender}</span><span class="pill gray">${s.phone||"未填写"}</span></div><div class="meta" style="margin-top:13px">累计 ${done.length} 节 · ${hrs} 小时 · 纯收入 ${fmt(net)}</div></div><div class="sectionHead"><h3>备注</h3><button class="link" onclick="openEditStudent(${id})">编辑</button></div><div class="note">${s.note||"暂无备注"}</div><div class="sectionHead"><h3>历史课程</h3><button class="link" onclick="openAddCourse(${id})">+ 新建</button></div><div class="listCard">${courseRows(cs)}</div>`;
   switchTab("studentDetail");
 }
 
 function renderCalendar(){
   const y=calendarDate.getFullYear(),m=calendarDate.getMonth()+1;
   document.getElementById("calendarTitle").textContent=`${y}年 ${m}月`;
-  if(!selectedDate.startsWith(`${y}-${String(m).padStart(2,"0")}`)) selectedDate=`${y}-${String(m).padStart(2,"0")}-01`;
+  if(!selectedDate.startsWith(`${y}-${String(m).padStart(2,"0")}`))selectedDate=`${y}-${String(m).padStart(2,"0")}-01`;
   document.getElementById("selectedDateTitle").textContent=fmtDate(selectedDate);
   const first=new Date(y,m-1,1),days=new Date(y,m,0).getDate(),off=(first.getDay()+6)%7;
   let h="";for(let i=0;i<off;i++)h+=`<div class="day"></div>`;
   for(let d=1;d<=days;d++){const iso=`${y}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`;const has=data.courses.some(c=>c.date===iso&&c.status!=="已取消");h+=`<div class="day ${has?"has":""} ${iso===selectedDate?"active":""}" onclick="selectDate('${iso}')">${d}</div>`}
   document.getElementById("calendarDays").innerHTML=h;
-  document.getElementById("calendarCourses").innerHTML=courseList(data.courses.filter(c=>c.date===selectedDate&&c.status!=="已取消"));
+  document.getElementById("calendarCourses").innerHTML=courseRows(data.courses.filter(c=>c.date===selectedDate&&c.status!=="已取消"));
 }
 function selectDate(iso){selectedDate=iso;renderCalendar()}
-function shiftMonth(delta){calendarDate=new Date(calendarDate.getFullYear(),calendarDate.getMonth()+delta,1);renderCalendar()}
+function shiftMonth(d){calendarDate=new Date(calendarDate.getFullYear(),calendarDate.getMonth()+d,1);renderCalendar()}
 
-function setIncomeMode(el,mode){incomeMode=mode;el.parentElement.querySelectorAll("button").forEach(x=>x.classList.remove("active"));el.classList.add("active");document.getElementById("monthNav").style.display=mode==="month"?"flex":"none";renderIncome()}
-function shiftIncomeMonth(d){incomeDate=new Date(incomeDate.getFullYear(),incomeDate.getMonth()+d,1);renderIncome()}
 function renderIncome(){
   let arr,label;
-  if(incomeMode==="month"){
-    const y=incomeDate.getFullYear(),m=String(incomeDate.getMonth()+1).padStart(2,"0");
-    label=`${y}年${Number(m)}月`;arr=data.courses.filter(c=>c.status==="已完成"&&c.date.startsWith(`${y}-${m}`));
-  }else{
-    const y=incomeDate.getFullYear();label=`${y}年`;arr=data.courses.filter(c=>c.status==="已完成"&&c.date.startsWith(`${y}-`));
-  }
+  if(incomeMode==="month"){const y=incomeDate.getFullYear(),m=String(incomeDate.getMonth()+1).padStart(2,"0");label=`${y}年${Number(m)}月`;arr=data.courses.filter(c=>c.status==="已完成"&&c.date.startsWith(`${y}-${m}`))}
+  else{const y=incomeDate.getFullYear();label=`${y}年`;arr=data.courses.filter(c=>c.status==="已完成"&&c.date.startsWith(`${y}-`))}
   document.getElementById("incomePeriod").textContent=label;
   const gross=arr.reduce((s,c)=>s+Number(c.fee||0),0),venue=arr.reduce((s,c)=>s+Number(c.venue||0),0),hrs=arr.reduce((s,c)=>s+Number(c.hours||0),0),net=gross-venue;
   document.getElementById("incomeMain").textContent=fmt(net);document.getElementById("grossIncome").textContent=fmt(gross);document.getElementById("venueFees").textContent=fmt(venue);document.getElementById("courseCount").textContent=`${arr.length} 节`;document.getElementById("avgHourly").textContent=fmt(hrs?net/hrs:0);document.getElementById("avgCourse").textContent=fmt(arr.length?net/arr.length:0);
-  renderChart();
+  const y=incomeDate.getFullYear(),vals=Array.from({length:12},(_,i)=>data.courses.filter(c=>c.status==="已完成"&&c.date.startsWith(`${y}-${String(i+1).padStart(2,"0")}`)).reduce((s,c)=>s+c.fee-c.venue,0)),max=Math.max(...vals,1);
+  document.getElementById("barChart").innerHTML=vals.map((v,i)=>`<div class="barWrap"><div class="bar" style="height:${Math.max(4,Math.round(v/max*132))}px;opacity:${v?1:.17}"></div><span>${i+1}</span></div>`).join("");
 }
-function renderChart(){
-  const y=incomeDate.getFullYear();
-  const vals=Array.from({length:12},(_,i)=>data.courses.filter(c=>c.status==="已完成"&&c.date.startsWith(`${y}-${String(i+1).padStart(2,"0")}`)).reduce((s,c)=>s+(c.fee-c.venue),0));
-  const max=Math.max(...vals,1);
-  document.getElementById("barChart").innerHTML=vals.map((v,i)=>`<div class="barWrap"><div class="bar" style="height:${Math.max(4,Math.round(v/max*130))}px;opacity:${v?1:.16}"></div><span>${i+1}</span></div>`).join("");
-}
+function setIncomeMode(el,m){incomeMode=m;el.parentElement.querySelectorAll("button").forEach(x=>x.classList.remove("active"));el.classList.add("active");document.getElementById("monthNav").style.display=m==="month"?"flex":"none";renderIncome()}
+function shiftIncomeMonth(d){incomeDate=new Date(incomeDate.getFullYear(),incomeDate.getMonth()+d,1);renderIncome()}
 
 function openQuickAdd(){openSheet(`<h3>新建</h3><div class="option" onclick="openAddStudent()">新建学员 <span>›</span></div><div class="option" onclick="openAddCourse()">新建课程 / 预约 <span>›</span></div>`)}
+function openAddStudent(){openSheet(`<h3>新建学员</h3><div class="field"><label>姓名</label><input id="nName" placeholder="请输入姓名"></div><div class="two"><div class="field"><label>性别</label><select id="nGender"><option>男</option><option>女</option></select></div><div class="field"><label>水平</label><select id="nLevel"><option>基础 · 犁式</option><option>基础 · 平行式</option><option>进阶 · 小弯</option><option>进阶 · 卡宾</option><option>高级 · 卡宾</option></select></div></div><div class="field"><label>联系方式</label><input id="nPhone" placeholder="手机号 / 微信"></div><div class="field"><label>备注</label><textarea id="nNote" placeholder="可选"></textarea></div><button class="btn primary" onclick="saveStudent()">保存学员</button>`)}
+function saveStudent(){const name=document.getElementById("nName").value.trim();if(!name){toast("请填写姓名");return}const level=document.getElementById("nLevel").value;data.students.unshift({id:Date.now(),name,gender:document.getElementById("nGender").value,phone:document.getElementById("nPhone").value.trim(),level,group:levelGroup(level),lastDate:"",note:document.getElementById("nNote").value.trim()});saveAll();closeSheet();toast("学员已保存")}
+function openEditStudent(id){const s=data.students.find(x=>x.id===id);openSheet(`<h3>编辑学员</h3><div class="field"><label>姓名</label><input id="eName" value="${s.name}"></div><div class="two"><div class="field"><label>性别</label><select id="eGender"><option ${s.gender==="男"?"selected":""}>男</option><option ${s.gender==="女"?"selected":""}>女</option></select></div><div class="field"><label>水平</label><input id="eLevel" value="${s.level}"></div></div><div class="field"><label>联系方式</label><input id="ePhone" value="${s.phone||""}"></div><div class="field"><label>备注</label><textarea id="eNote">${s.note||""}</textarea></div><div class="actions"><button class="btn primary" onclick="saveStudentEdit(${id})">保存修改</button><button class="btn danger" onclick="deleteStudent(${id})">删除学员</button></div>`)}
+function saveStudentEdit(id){const s=data.students.find(x=>x.id===id);s.name=document.getElementById("eName").value.trim();s.gender=document.getElementById("eGender").value;s.level=document.getElementById("eLevel").value.trim();s.group=levelGroup(s.level);s.phone=document.getElementById("ePhone").value.trim();s.note=document.getElementById("eNote").value.trim();saveAll();closeSheet();openStudent(id);toast("已更新")}
+function deleteStudent(id){if(!confirm("确定删除这个学员吗？历史课程会保留。"))return;data.students=data.students.filter(s=>s.id!==id);saveAll();closeSheet();switchTab("students");toast("已删除")}
 
-function openAddStudent(){
-  openSheet(`<h3>新建学员</h3><div class="field"><label>姓名</label><input id="nName" placeholder="请输入姓名"></div><div class="two"><div class="field"><label>性别</label><select id="nGender"><option>男</option><option>女</option></select></div><div class="field"><label>水平</label><select id="nLevel"><option>基础 · 犁式</option><option>基础 · 平行式</option><option>进阶 · 小弯</option><option>进阶 · 卡宾</option><option>高级 · 卡宾</option></select></div></div><div class="field"><label>联系方式</label><input id="nPhone" placeholder="手机号 / 微信"></div><div class="field"><label>备注</label><textarea id="nNote" placeholder="可选"></textarea></div><button class="btn primary" onclick="saveStudent()">保存学员</button>`);
-}
-function saveStudent(){const name=document.getElementById("nName").value.trim();if(!name){toast("请填写姓名");return}const level=document.getElementById("nLevel").value;data.students.unshift({id:Date.now(),name,gender:document.getElementById("nGender").value,phone:document.getElementById("nPhone").value.trim(),level,group:levelGroup(level),lastDate:"",note:document.getElementById("nNote").value.trim()});localSave();closeSheet();toast("学员已保存")}
-
-function openEditStudent(id){
-  const s=data.students.find(x=>x.id===id);
-  openSheet(`<h3>编辑学员</h3><div class="field"><label>姓名</label><input id="eName" value="${s.name}"></div><div class="two"><div class="field"><label>性别</label><select id="eGender"><option ${s.gender==="男"?"selected":""}>男</option><option ${s.gender==="女"?"selected":""}>女</option></select></div><div class="field"><label>水平</label><input id="eLevel" value="${s.level}"></div></div><div class="field"><label>联系方式</label><input id="ePhone" value="${s.phone||""}"></div><div class="field"><label>备注</label><textarea id="eNote">${s.note||""}</textarea></div><div class="actions"><button class="btn primary" onclick="saveStudentEdit(${id})">保存修改</button><button class="btn danger" onclick="deleteStudent(${id})">删除学员</button></div>`);
-}
-function saveStudentEdit(id){const s=data.students.find(x=>x.id===id);s.name=document.getElementById("eName").value.trim();s.gender=document.getElementById("eGender").value;s.level=document.getElementById("eLevel").value.trim();s.group=levelGroup(s.level);s.phone=document.getElementById("ePhone").value.trim();s.note=document.getElementById("eNote").value.trim();localSave();closeSheet();openStudent(id);toast("已更新")}
-function deleteStudent(id){if(!confirm("确定删除这个学员吗？历史课程会保留。"))return;data.students=data.students.filter(s=>s.id!==id);localSave();closeSheet();switchTab("students");toast("已删除")}
-
-function studentChecks(prefill){return data.students.map(s=>`<label style="display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:12px;margin-bottom:7px"><input type="checkbox" name="stuChk" value="${s.id}" ${prefill===s.id?"checked":""}><span>${s.name}</span><span style="margin-left:auto;font-size:10px;color:#80858d">${s.level}</span></label>`).join("")}
-function openAddCourse(prefill=null){
-  const date=selectedDate||todayISO();
-  openSheet(`<h3>新建课程 / 预约</h3><div id="conflictBox"></div><div class="field"><label>日期</label><input id="cDate" type="date" value="${date}" onchange="checkConflictPreview()"></div><div class="field"><label>学员（可多选）</label>${studentChecks(prefill)}</div><div class="two"><div class="field"><label>开始时间</label><input id="cStart" type="time" value="${prefs.start}" onchange="checkConflictPreview()"></div><div class="field"><label>结束时间</label><input id="cEnd" type="time" value="${prefs.end}" onchange="checkConflictPreview()"></div></div><div class="field"><label>技术内容</label><select id="cTech">${techOptions.map(x=>`<option ${x===prefs.tech?"selected":""}>${x}</option>`).join("")}</select></div><div class="two"><div class="field"><label>课时费</label><input id="cFee" type="number" value="${prefs.fee}"></div><div class="field"><label>袖标 / 场地费</label><input id="cVenue" type="number" value="${prefs.venue}"></div></div><div class="field"><label>状态</label><select id="cStatus"><option>已预约</option><option>已完成</option></select></div><div class="field"><label>课程记录</label><textarea id="cNote" placeholder="一句话记录本节重点即可"></textarea></div><button class="btn primary" onclick="saveCourse()">保存课程</button>`);
-  checkConflictPreview();
-}
-function calcHours(st,en){const [sh,sm]=st.split(":").map(Number),[eh,em]=en.split(":").map(Number);let h=(eh+em/60)-(sh+sm/60);if(h<0)h+=24;return Math.max(.5,Math.round(h*2)/2)}
-function overlap(a1,a2,b1,b2){return a1<b2&&b1<a2}
+function checks(prefill){return data.students.map(s=>`<label style="display:flex;align-items:center;gap:10px;background:#fffdfa;border-radius:14px;padding:12px;margin-bottom:7px"><input type="checkbox" name="stuChk" value="${s.id}" ${prefill===s.id?"checked":""}><span>${s.name}</span><span style="margin-left:auto;font-size:9px;color:#80786f">${s.level}</span></label>`).join("")}
+function openAddCourse(prefill=null){openSheet(`<h3>新建课程 / 预约</h3><div id="conflictBox"></div><div class="field"><label>日期</label><input id="cDate" type="date" value="${selectedDate||todayISO()}" onchange="checkConflictPreview()"></div><div class="field"><label>学员（可多选）</label>${checks(prefill)}</div><div class="two"><div class="field"><label>开始时间</label><input id="cStart" type="time" value="${prefs.start}" onchange="checkConflictPreview()"></div><div class="field"><label>结束时间</label><input id="cEnd" type="time" value="${prefs.end}" onchange="checkConflictPreview()"></div></div><div class="field"><label>技术内容</label><select id="cTech">${techOptions.map(x=>`<option ${x===prefs.tech?"selected":""}>${x}</option>`).join("")}</select></div><div class="two"><div class="field"><label>课时费</label><input id="cFee" type="number" value="${prefs.fee}"></div><div class="field"><label>袖标 / 场地费</label><input id="cVenue" type="number" value="${prefs.venue}"></div></div><div class="field"><label>状态</label><select id="cStatus"><option>已预约</option><option>已完成</option></select></div><div class="field"><label>课程记录</label><textarea id="cNote" placeholder="一句话记录本节重点"></textarea></div><button class="btn primary" onclick="saveCourse()">保存课程</button>`);checkConflictPreview()}
 function toMin(t){const [h,m]=t.split(":").map(Number);return h*60+m}
-function checkConflict(date,start,end,exclude=null){const a1=toMin(start),a2=toMin(end);return data.courses.filter(c=>c.id!==exclude&&c.date===date&&c.status!=="已取消"&&overlap(a1,a2,toMin(c.start),toMin(c.end)))}
-function checkConflictPreview(){const d=document.getElementById("cDate")?.value,s=document.getElementById("cStart")?.value,e=document.getElementById("cEnd")?.value;if(!d||!s||!e)return;const cs=checkConflict(d,s,e);document.getElementById("conflictBox").innerHTML=cs.length?`<div class="conflict">⚠️ 这个时间与 ${cs.map(c=>c.students.join("+")+" "+c.start+"-"+c.end).join("、")} 冲突</div>`:""}
-function saveCourse(){
-  const ids=[...document.querySelectorAll('input[name="stuChk"]:checked')].map(x=>Number(x.value));if(!ids.length){toast("至少选择一个学员");return}
-  const d=document.getElementById("cDate").value,st=document.getElementById("cStart").value,en=document.getElementById("cEnd").value;
-  const conflicts=checkConflict(d,st,en);if(conflicts.length&&!confirm("这个时间已有课程，仍然保存吗？"))return;
-  const stus=ids.map(id=>data.students.find(s=>s.id===id)).filter(Boolean),status=document.getElementById("cStatus").value;
-  const course={id:Date.now(),date:d,start:st,end:en,studentIds:ids,students:stus.map(s=>s.name),tech:document.getElementById("cTech").value,hours:calcHours(st,en),fee:Number(document.getElementById("cFee").value||0),venue:Number(document.getElementById("cVenue").value||0),status,note:document.getElementById("cNote").value.trim()};
-  data.courses.push(course);
-  prefs={fee:course.fee,venue:course.venue,start:st,end:en,tech:course.tech};savePrefs();
-  if(status==="已完成")stus.forEach(s=>{if(!s.lastDate||d>s.lastDate)s.lastDate=d});
-  selectedDate=d;calendarDate=new Date(d+"T00:00:00");localSave();closeSheet();toast("课程已保存");
-}
-function openCourse(id){
-  const c=data.courses.find(x=>x.id===id); if(!c)return;
-  openSheet(`<h3>${c.students.join(" + ")}</h3><div class="detailTop"><div style="font-size:18px;font-weight:750">${fmtDate(c.date)} · ${c.start}–${c.end}</div><div class="detailMeta"><span class="pill">${c.tech}</span><span class="pill gray">${c.hours}h</span><span class="pill ${statusClass(c.status)}">${c.status}</span></div>${c.note?`<div class="meta" style="margin-top:11px">${c.note}</div>`:""}</div><div class="incomeStats"><div class="mini"><div class="k">课时费</div><div class="v">${fmt(c.fee)}</div></div><div class="mini"><div class="k">场地费</div><div class="v">${fmt(c.venue)}</div></div><div class="mini"><div class="k">纯收入</div><div class="v">${fmt(c.fee-c.venue)}</div></div></div><div class="actions" style="margin-top:12px">${c.status!=="已完成"?`<button class="btn primary" onclick="completeCourse(${c.id})">标记已完成</button>`:""}<button class="btn secondary" onclick="openEditCourse(${c.id})">编辑课程</button><button class="btn danger" onclick="deleteCourse(${c.id})">取消 / 删除</button></div>`);
-}
-function completeCourse(id){const c=data.courses.find(x=>x.id===id);c.status="已完成";c.studentIds.forEach(id=>{const s=data.students.find(x=>x.id===id);if(s&&(!s.lastDate||c.date>s.lastDate))s.lastDate=c.date});localSave();closeSheet();toast("已完成并计入收入")}
-function openEditCourse(id){
-  const c=data.courses.find(x=>x.id===id);
-  openSheet(`<h3>编辑课程</h3><div class="field"><label>日期</label><input id="xDate" type="date" value="${c.date}"></div><div class="two"><div class="field"><label>开始</label><input id="xStart" type="time" value="${c.start}"></div><div class="field"><label>结束</label><input id="xEnd" type="time" value="${c.end}"></div></div><div class="field"><label>教学内容</label><input id="xTech" value="${c.tech}"></div><div class="two"><div class="field"><label>课时费</label><input id="xFee" type="number" value="${c.fee}"></div><div class="field"><label>场地费</label><input id="xVenue" type="number" value="${c.venue}"></div></div><div class="field"><label>状态</label><select id="xStatus"><option ${c.status==="已预约"?"selected":""}>已预约</option><option ${c.status==="已完成"?"selected":""}>已完成</option><option ${c.status==="已取消"?"selected":""}>已取消</option></select></div><div class="field"><label>课程记录</label><textarea id="xNote">${c.note||""}</textarea></div><button class="btn primary" onclick="saveCourseEdit(${id})">保存修改</button>`);
-}
-function saveCourseEdit(id){const c=data.courses.find(x=>x.id===id);const d=document.getElementById("xDate").value,st=document.getElementById("xStart").value,en=document.getElementById("xEnd").value;const conflicts=checkConflict(d,st,en,id);if(conflicts.length&&!confirm("这个时间与其他课程冲突，仍然保存吗？"))return;c.date=d;c.start=st;c.end=en;c.hours=calcHours(st,en);c.tech=document.getElementById("xTech").value.trim();c.fee=Number(document.getElementById("xFee").value||0);c.venue=Number(document.getElementById("xVenue").value||0);c.status=document.getElementById("xStatus").value;c.note=document.getElementById("xNote").value.trim();localSave();closeSheet();toast("课程已更新")}
-function deleteCourse(id){if(!confirm("确定删除这节课吗？"))return;data.courses=data.courses.filter(c=>c.id!==id);localSave();closeSheet();toast("课程已删除")}
+function overlap(a1,a2,b1,b2){return a1<b2&&b1<a2}
+function checkConflict(d,st,en,exclude=null){const a1=toMin(st),a2=toMin(en);return data.courses.filter(c=>c.id!==exclude&&c.date===d&&c.status!=="已取消"&&overlap(a1,a2,toMin(c.start),toMin(c.end)))}
+function checkConflictPreview(){const d=document.getElementById("cDate")?.value,st=document.getElementById("cStart")?.value,en=document.getElementById("cEnd")?.value;if(!d||!st||!en)return;const cs=checkConflict(d,st,en);document.getElementById("conflictBox").innerHTML=cs.length?`<div class="conflict">⚠️ 与 ${cs.map(c=>c.students.join("+")+" "+c.start+"-"+c.end).join("、")} 时间冲突</div>`:""}
+function calcHours(st,en){let a=toMin(st),b=toMin(en);let h=(b-a)/60;if(h<0)h+=24;return Math.max(.5,Math.round(h*2)/2)}
+function saveCourse(){const ids=[...document.querySelectorAll('input[name="stuChk"]:checked')].map(x=>Number(x.value));if(!ids.length){toast("至少选择一个学员");return}const d=document.getElementById("cDate").value,st=document.getElementById("cStart").value,en=document.getElementById("cEnd").value;const conflicts=checkConflict(d,st,en);if(conflicts.length&&!confirm("这个时间已有课程，仍然保存吗？"))return;const stus=ids.map(id=>data.students.find(s=>s.id===id)).filter(Boolean),status=document.getElementById("cStatus").value;const c={id:Date.now(),date:d,start:st,end:en,studentIds:ids,students:stus.map(s=>s.name),tech:document.getElementById("cTech").value,hours:calcHours(st,en),fee:Number(document.getElementById("cFee").value||0),venue:Number(document.getElementById("cVenue").value||0),status,note:document.getElementById("cNote").value.trim()};data.courses.push(c);prefs={fee:c.fee,venue:c.venue,start:st,end:en,tech:c.tech};savePrefs();if(status==="已完成")stus.forEach(s=>{if(!s.lastDate||d>s.lastDate)s.lastDate=d});selectedDate=d;calendarDate=new Date(d+"T00:00:00");saveAll();closeSheet();toast("课程已保存")}
+function openCourse(id){const c=data.courses.find(x=>x.id===id);if(!c)return;openSheet(`<h3>${c.students.join(" + ")}</h3><div class="detailTop"><div style="font-size:17px;font-weight:750">${fmtDate(c.date)} · ${c.start}–${c.end}</div><div class="detailMeta"><span class="pill gold">${c.tech}</span><span class="pill gray">${c.hours}h</span><span class="pill ${statusPill(c.status)}">${c.status}</span></div>${c.note?`<div class="meta" style="margin-top:10px">${c.note}</div>`:""}</div><div class="incomeStats" style="margin:10px 0"><div class="mini" style="background:#fffdfa"><div class="k" style="color:#7f7870">课时费</div><div class="v" style="color:#111">${fmt(c.fee)}</div></div><div class="mini" style="background:#fffdfa"><div class="k" style="color:#7f7870">场地费</div><div class="v" style="color:#111">${fmt(c.venue)}</div></div><div class="mini" style="background:#fffdfa"><div class="k" style="color:#7f7870">纯收入</div><div class="v" style="color:#111">${fmt(c.fee-c.venue)}</div></div></div><div class="actions">${c.status!=="已完成"?`<button class="btn primary" onclick="completeCourse(${id})">标记已完成</button>`:""}<button class="btn secondary" onclick="openEditCourse(${id})">编辑课程</button><button class="btn danger" onclick="deleteCourse(${id})">取消 / 删除</button></div>`)}
+function completeCourse(id){const c=data.courses.find(x=>x.id===id);c.status="已完成";c.studentIds.forEach(id=>{const s=data.students.find(x=>x.id===id);if(s&&(!s.lastDate||c.date>s.lastDate))s.lastDate=c.date});saveAll();closeSheet();toast("已完成并计入收入")}
+function openEditCourse(id){const c=data.courses.find(x=>x.id===id);openSheet(`<h3>编辑课程</h3><div class="field"><label>日期</label><input id="xDate" type="date" value="${c.date}"></div><div class="two"><div class="field"><label>开始</label><input id="xStart" type="time" value="${c.start}"></div><div class="field"><label>结束</label><input id="xEnd" type="time" value="${c.end}"></div></div><div class="field"><label>教学内容</label><input id="xTech" value="${c.tech}"></div><div class="two"><div class="field"><label>课时费</label><input id="xFee" type="number" value="${c.fee}"></div><div class="field"><label>场地费</label><input id="xVenue" type="number" value="${c.venue}"></div></div><div class="field"><label>状态</label><select id="xStatus"><option ${c.status==="已预约"?"selected":""}>已预约</option><option ${c.status==="已完成"?"selected":""}>已完成</option><option ${c.status==="已取消"?"selected":""}>已取消</option></select></div><div class="field"><label>课程记录</label><textarea id="xNote">${c.note||""}</textarea></div><button class="btn primary" onclick="saveCourseEdit(${id})">保存修改</button>`)}
+function saveCourseEdit(id){const c=data.courses.find(x=>x.id===id),d=document.getElementById("xDate").value,st=document.getElementById("xStart").value,en=document.getElementById("xEnd").value;const conflicts=checkConflict(d,st,en,id);if(conflicts.length&&!confirm("这个时间与其他课程冲突，仍然保存吗？"))return;c.date=d;c.start=st;c.end=en;c.hours=calcHours(st,en);c.tech=document.getElementById("xTech").value.trim();c.fee=Number(document.getElementById("xFee").value||0);c.venue=Number(document.getElementById("xVenue").value||0);c.status=document.getElementById("xStatus").value;c.note=document.getElementById("xNote").value.trim();saveAll();closeSheet();toast("课程已更新")}
+function deleteCourse(id){if(!confirm("确定删除这节课吗？"))return;data.courses=data.courses.filter(c=>c.id!==id);saveAll();closeSheet();toast("课程已删除")}
 
-function openSettings(){
-  let snaps=[];try{snaps=JSON.parse(localStorage.getItem(SNAP_KEY)||"[]")}catch(e){}
-  const last=snaps[0]?.stamp?new Date(snaps[0].stamp).toLocaleString("zh-CN"):"暂无";
-  openSheet(`<h3>数据与备份</h3><div class="settingRow"><strong>本机数据</strong><span>${data.students.length} 位学员 · ${data.courses.length} 条课程</span></div><div class="settingRow"><strong>最近本地快照</strong><span>${last}</span></div><div class="settingRow"><strong>自动保留</strong><span>每次修改后自动保存最近 5 个本地快照</span></div><div class="actions"><button class="btn primary" onclick="exportData()">导出备份文件</button><button class="btn secondary" onclick="document.getElementById('importFile').click()">从备份恢复</button><button class="btn secondary" onclick="restoreLatestSnapshot()">恢复最近本地快照</button><button class="btn danger" onclick="resetAll()">清空全部数据</button></div><div class="sectionHead"><h2>换新 iPhone</h2></div><div class="note">旧手机先“导出备份文件”保存到 iCloud Drive；新手机重新打开 Anki Coach 后选择“从备份恢复”，即可把学员、课程和收入完整带回来。</div>`);
-}
-function exportData(){const payload={version:2,exportedAt:new Date().toISOString(),data,prefs};const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`AnkiCoach备份_${todayISO()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast("备份文件已生成")}
-function importData(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const obj=JSON.parse(r.result);data=obj.data||obj;prefs=obj.prefs||prefs;if(!data.students||!data.courses)throw 0;savePrefs();localSave();closeSheet();toast("备份已恢复")}catch(err){alert("备份文件格式不正确")}e.target.value=""};r.readAsText(f)}
-function restoreLatestSnapshot(){try{const arr=JSON.parse(localStorage.getItem(SNAP_KEY)||"[]");if(!arr.length){toast("没有可恢复的本地快照");return}if(!confirm("恢复最近快照会覆盖当前数据，继续吗？"))return;data=arr[0].data;localStorage.setItem(STORAGE_KEY,JSON.stringify(data));renderAll();closeSheet();toast("已恢复最近快照")}catch(e){toast("恢复失败")}}
-function resetAll(){if(!confirm("确定清空全部学员、课程和收入数据吗？"))return;data={students:[],courses:[]};localSave();closeSheet();toast("已清空")}
+function openSettings(){let snaps=[];try{snaps=JSON.parse(localStorage.getItem(SNAP_KEY)||"[]")}catch(e){}const last=snaps[0]?.stamp?new Date(snaps[0].stamp).toLocaleString("zh-CN"):"暂无";openSheet(`<h3>数据与备份</h3><div class="settingRow"><strong>本机数据</strong><span>${data.students.length} 位学员 · ${data.courses.length} 条课程</span></div><div class="settingRow"><strong>最近本地快照</strong><span>${last}</span></div><div class="settingRow"><strong>自动保留</strong><span>每次修改后自动保存最近 5 个快照</span></div><div class="actions"><button class="btn primary" onclick="exportData()">导出备份文件</button><button class="btn secondary" onclick="document.getElementById('importFile').click()">从备份恢复</button><button class="btn secondary" onclick="restoreLatest()">恢复最近快照</button><button class="btn danger" onclick="resetAll()">清空全部数据</button></div><div class="sectionHead"><h3>换新 iPhone</h3></div><div class="note">旧手机先导出备份到 iCloud Drive；新手机打开 Anki Coach 后选择“从备份恢复”，即可完整带回学员、课程和收入。</div>`)}
+function exportData(){const payload={version:3,exportedAt:new Date().toISOString(),data,prefs};const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`AnkiCoach备份_${todayISO()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),800);toast("备份文件已生成")}
+function importData(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);data=o.data||o;prefs=o.prefs||prefs;if(!data.students||!data.courses)throw 0;savePrefs();saveAll();closeSheet();toast("备份已恢复")}catch(err){alert("备份文件格式不正确")}e.target.value=""};r.readAsText(f)}
+function restoreLatest(){try{const a=JSON.parse(localStorage.getItem(SNAP_KEY)||"[]");if(!a.length){toast("没有可恢复快照");return}if(!confirm("恢复最近快照会覆盖当前数据，继续吗？"))return;data=a[0].data;localStorage.setItem(STORAGE_KEY,JSON.stringify(data));renderAll();closeSheet();toast("已恢复最近快照")}catch(e){toast("恢复失败")}}
+function resetAll(){if(!confirm("确定清空全部数据吗？"))return;data={students:[],courses:[]};saveAll();closeSheet();toast("已清空")}
 
 function openSheet(html){document.getElementById("sheetContent").innerHTML=html;document.getElementById("mask").classList.add("show");document.getElementById("sheet").classList.add("show")}
 function closeSheet(){document.getElementById("mask").classList.remove("show");document.getElementById("sheet").classList.remove("show")}
-function renderAll(){renderHome();renderStudents();renderCalendar();renderIncome();renderHeader(document.querySelector(".screen.active")?.id||"home")}
-
+function renderAll(){renderHome();renderStudents();renderCalendar();renderIncome()}
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))}
 renderAll();
 </script>
